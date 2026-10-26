@@ -3,8 +3,10 @@ package com.automatelinux.carCheck.ui.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -18,12 +20,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -65,6 +71,7 @@ fun PlateView(text: String, modifier: Modifier = Modifier, height: Dp = 56.dp) {
 /**
  * The same plate, but the digits are typed into it. Digits only, at most eight;
  * the dashes appear as the number grows, the way the printed plate groups them.
+ * An × at the plate's right end empties it in one tap — quicker than select-all and cut.
  */
 @Composable
 fun PlateInput(
@@ -76,8 +83,10 @@ fun PlateInput(
     height: Dp = 84.dp,
 ) {
     val fontSize = with(LocalDensity.current) { (height * 0.52f).toSp() }
+    // The × sits in its own strip so a full eight-digit number never runs under it.
+    val clearWidth = height * 0.42f
     PlateFrame(modifier = modifier, height = height) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().padding(end = clearWidth), contentAlignment = Alignment.Center) {
             if (digits.isEmpty()) {
                 Text(
                     "12-345-67",
@@ -103,11 +112,26 @@ fun PlateInput(
                 },
             )
         }
+        if (digits.isNotEmpty() && enabled) {
+            Box(
+                Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(clearWidth)
+                    .clickable { onDigitsChange("") }
+                    .testTag("plate-clear"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Filled.Close,
+                    contentDescription = "נקה מספר",
+                    tint = PlateColors.InkOnYellow.copy(alpha = 0.6f),
+                    modifier = Modifier.size(height * 0.32f),
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun PlateFrame(modifier: Modifier, height: Dp, content: @Composable () -> Unit) {
+private fun PlateFrame(modifier: Modifier, height: Dp, content: @Composable BoxScope.() -> Unit) {
     val radius = height * 0.11f
     val frame = (height * 0.035f).coerceAtLeast(1.dp)
     val shape = RoundedCornerShape(radius)
