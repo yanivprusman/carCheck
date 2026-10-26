@@ -318,7 +318,11 @@ private fun Pill(text: String, tone: Tone, strong: Boolean = false) {
 private fun QuickStats(report: VehicleReport) {
     val tiles = buildList {
         report.kmAtLastTest?.let { add("ק״מ בטסט האחרון" to formatInt(it)) }
-        if (report.ownershipHistory.size > 1) add("ידיים" to report.ownershipHistory.size.toString())
+        when (report.ownershipHistory.size) {
+            0 -> {}
+            1 -> add("יד" to "ראשונה")
+            else -> add("ידיים" to report.ownershipHistory.size.toString())
+        }
         report.horsepower?.let { add("כוח סוס" to it.toString()) }
         if (size < 3) report.listPriceNis?.let { add("מחירון בחדש, ₪" to formatInt(it)) }
         if (size < 3) report.displacementCc?.let { add("נפח מנוע, סמ״ק" to formatInt(it)) }

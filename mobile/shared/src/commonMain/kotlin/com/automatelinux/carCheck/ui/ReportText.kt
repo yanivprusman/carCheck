@@ -24,7 +24,11 @@ fun VehicleReport.shareText(): String {
     licence?.let { sb.append("רישיון נהיגה נדרש: ").append(it.grade).append(" (").append(it.because).append(")\n") }
     towingLimit(licence, towBrakedKg)?.let { sb.append("מותר לגרור: ").append(it.describe()).append('\n') }
     ownership?.let { sb.append("בעלות: ").append(it).append('\n') }
-    if (ownershipHistory.isNotEmpty()) sb.append("ידיים: ").append(ownershipHistory.size).append('\n')
+    when (ownershipHistory.size) {
+        0 -> {}
+        1 -> sb.append("יד ראשונה\n")
+        else -> sb.append("ידיים: ").append(ownershipHistory.size).append('\n')
+    }
     kmAtLastTest?.let { sb.append("ק״מ בטסט האחרון: ").append(formatInt(it)).append('\n') }
     horsepower?.let { sb.append("כוח סוס: ").append(it).append('\n') }
     if (recalls.isNotEmpty()) sb.append("⚠️ ריקול פתוח: ").append(recalls.size).append('\n')
