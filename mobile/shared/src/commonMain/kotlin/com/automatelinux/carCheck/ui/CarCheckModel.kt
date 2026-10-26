@@ -52,6 +52,7 @@ class CarCheckModel(
     sealed class Notice {
         data object TooShort : Notice()
         data object NotFound : Notice()
+        data class Unpublished(val euClass: String?, val grossWeightKg: Int?) : Notice()
         data object Refreshing : Notice()
         data object Offline : Notice()
         data class Failed(val detail: String) : Notice()
@@ -143,6 +144,7 @@ class CarCheckModel(
                         s.copy(busy = false, report = r, recents = recents.remember(entry))
                     }
                     LookupResult.NotFound -> s.copy(busy = false, notice = Notice.NotFound)
+                    is LookupResult.Unpublished -> s.copy(busy = false, notice = Notice.Unpublished(result.euClass, result.grossWeightKg))
                     LookupResult.RegistryRefreshing -> s.copy(busy = false, notice = Notice.Refreshing)
                     LookupResult.Offline -> s.copy(busy = false, notice = Notice.Offline)
                     is LookupResult.Failed -> s.copy(busy = false, notice = Notice.Failed(result.detail))

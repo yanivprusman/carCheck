@@ -11,6 +11,11 @@ sealed class LookupResult {
     data class Found(val report: VehicleReport) : LookupResult()
     /** Every registry answered, and none of them has this plate. */
     data object NotFound : LookupResult()
+    /**
+     * In no registry, but the ministry lists it among vehicles that need cargo tie-down points:
+     * it exists and is licensed, and its details are simply not published.
+     */
+    data class Unpublished(val euClass: String?, val grossWeightKg: Int?) : LookupResult()
     /** The main registry answered with an empty table: data.gov.il is mid-reload. */
     data object RegistryRefreshing : LookupResult()
     data object Offline : LookupResult()
@@ -102,7 +107,15 @@ class VehicleLookup(private val mirror: RegistryMirror? = null) {
             } catch (e: GovIl.GovIlException) {
                 return if (e.kind == FailureKind.Offline) LookupResult.Offline else LookupResult.Failed(e.message ?: "probe")
             }
-            if (!refreshing) return LookupResult.NotFound
+            if (!refreshing) {
+                val anchor = try {
+                    GovIl.search(Res.CARGO_ANCHORS, mapOf("mispar_rechev" to n), 1).records.firstOrNull()
+                } catch (e: GovIl.GovIlException) {
+                    return if (e.kind == FailureKind.Offline) LookupResult.Offline else LookupResult.Failed(e.message ?: "anchors")
+                }
+                return anchor?.let { LookupResult.Unpublished(it.text("sug_rechev_EU_cd"), it.int("mishkal_kolel")) }
+                    ?: LookupResult.NotFound
+            }
             mainRefreshing = true
             when (val m = mirror?.privateRecord(plate)) {
                 is RegistryMirror.Result.Found -> {

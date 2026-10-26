@@ -1,5 +1,6 @@
 package com.automatelinux.carCheck.ui
 
+import com.automatelinux.carCheck.data.formatInt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -159,6 +160,14 @@ private fun NoticeCard(notice: CarCheckModel.Notice, modifier: Modifier = Modifi
             "בדוק שהמספר מלא ונכון. רכבים שאינם במאגר: לפני 1996, צבאיים, דיפלומטיים, ורכבים שהוסרו לפני 2000.",
             p.panelAlt, p.ink,
         )
+        is CarCheckModel.Notice.Unpublished -> Quad(
+            "הרכב רשום, אבל פרטיו לא מתפרסמים",
+            listOfNotNull(euClassName(notice.euClass), notice.grossWeightKg?.let { "משקל כולל ${formatInt(it)} ק״ג" }).joinToString(", ")
+                .let { if (it.isEmpty()) "" else "$it. " } +
+                "משרד התחבורה מונה אותו רק ברשימת הרכבים שחייבים נקודות עיגון למטען. יצרן, דגם, שנה, טסט ובעלויות " +
+                "אינם באף מאגר ציבורי — כך אצל רוב הטנדרים האמריקאיים מעל 3.5 טון.",
+            p.panelAlt, p.ink,
+        )
         CarCheckModel.Notice.Refreshing -> Quad(
             "המאגר מתעדכן כרגע",
             "משרד התחבורה מחליף עכשיו את קובץ הרישוי הראשי ב-data.gov.il, ובזמן הזה הוא ריק. זה לוקח כמה שעות. נסה שוב מאוחר יותר.",
@@ -183,6 +192,17 @@ private fun NoticeCard(notice: CarCheckModel.Notice, modifier: Modifier = Modifi
         Text(title, style = MaterialTheme.typography.titleMedium, color = fg)
         Text(body, style = MaterialTheme.typography.bodyMedium, color = p.ink, modifier = Modifier.padding(top = 4.dp))
     }
+}
+
+/** EU vehicle category (`sug_rechev_EU_cd`) in words; null for a code we do not name. */
+private fun euClassName(code: String?): String? = when (code?.trim()?.uppercase()) {
+    "M1" -> "רכב נוסעים (M1)"
+    "M2", "M3" -> "אוטובוס ($code)"
+    "N1" -> "רכב משא עד 3.5 טון (N1)"
+    "N2" -> "רכב משא 3.5–12 טון (N2)"
+    "N3" -> "רכב משא מעל 12 טון (N3)"
+    null, "" -> null
+    else -> "סוג $code"
 }
 
 private data class Quad(val a: String, val b: String, val c: Color, val d: Color)

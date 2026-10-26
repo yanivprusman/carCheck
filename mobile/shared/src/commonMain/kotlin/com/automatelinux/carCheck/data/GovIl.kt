@@ -52,6 +52,12 @@ object GovIl {
         /** The recall notices themselves: importer, phone, what to fix. */
         const val RECALL_NOTICES = "2c33523f-87aa-44ec-a736-edbb0a82975e"
         const val DISABLED_TAG = "c8b9f9c8-4612-4068-934f-d4acd2e3c06e"
+        /**
+         * Vehicles that must have cargo tie-down points: plate, EU class, gross weight — nothing else.
+         * The one file that lists most US full-size pickups over 3.5 t (Silverado EV, Sierra EV…),
+         * which none of the registries above carry.
+         */
+        const val CARGO_ANCHORS = "786b33b5-75c4-42a3-a241-b1af3c9ca487"
         /** Diesel particulate filters fitted after the fact. */
         const val PARTICLE_FILTER = "7cb2bd95-bf2e-49b6-aea1-fcb5ff6f0473"
     }
